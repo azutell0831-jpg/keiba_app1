@@ -50,7 +50,7 @@ def register():
         hashed_pw = generate_password_hash(password)
         conn.execute(
             "INSERT INTO users (id, password, money) VALUES (?, ?, ?)",
-            (user_id, hashed_pw, 1000)
+            (user_id, hashed_pw, 0)
         )
         conn.commit()
 
@@ -184,6 +184,17 @@ def admin_adjust():
         conn.commit()
 
     return render_template("admin_adjust.html", message=message)
+
+@app.route("/admin/give_zero_bonus")
+def admin_give_zero_bonus():
+    if "admin" not in session:
+        return redirect("/admin")
+
+    conn = get_db()
+    conn.execute("UPDATE users SET money = money + 1000 WHERE money = 0")
+    conn.commit()
+
+    return "ポイント0のユーザーに1000ポイント付与しました"
 
 
 if __name__ == "__main__":
